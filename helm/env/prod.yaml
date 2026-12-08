@@ -1,0 +1,14 @@
+name: assessment-prod
+namespace: assessment-prod
+
+helm:
+  releaseName: myapp
+  values:
+    environment: prod
+    image:
+      repository: registry.77.216.214.173.sslip.io/root/devops-assessment
+      digest: sha256:cbf798699d6d385c3e45bbe2c81cd358fa057397dec0821d296c74091b0a8037
+    imagePullSecrets:
+      - name: registry-credentials
+    ingress:
+      enabled: false

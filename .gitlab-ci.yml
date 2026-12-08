@@ -1,0 +1,40 @@
+stages:
+  - test
+  - build
+
+default:
+  tags:
+    - kubernetes
+
+unit-test:
+  stage: test
+  image: python:3.11-slim-bookworm
+  script:
+    - pip install --no-cache-dir -r app/requirements.txt
+    - cd app
+    - python -m unittest -v
+
+build-image:
+  stage: build
+  image:
+    name: moby/buildkit:rootless
+    entrypoint: [""]
+  variables:
+    BUILDKITD_FLAGS: "--oci-worker-no-process-sandbox --config /tmp/buildkitd.toml"
+  before_script:
+    - mkdir -p ~/.docker
+    - |
+      printf '{"auths":{"%s":{"username":"%s","password":"%s"}}}\n' \
+        "$CI_REGISTRY" "$CI_REGISTRY_USER" "$CI_REGISTRY_PASSWORD" \
+        > ~/.docker/config.json
+    - |
+      printf '[worker.oci]\n  max-parallelism = 1\n' \
+        > /tmp/buildkitd.toml
+  script:
+    - |
+      buildctl-daemonless.sh build \
+        --frontend dockerfile.v0 \
+        --local context=. \
+        --local dockerfile=. \
+        --opt build-arg:APP_VERSION="$CI_COMMIT_SHORT_SHA" \
+        --output type=image,name="$CI_REGISTRY_IMAGE:$CI_COMMIT_SHA",push=true

@@ -1,0 +1,17 @@
+apiVersion: fleet.cattle.io/v1alpha1
+kind: GitRepo
+metadata:
+  name: assessment
+  namespace: fleet-local
+spec:
+  repo: https://gitlab.77.216.214.173.sslip.io/root/devops-assessment.git
+  branch: main
+  clientSecretName: assessment-repo-auth
+  deleteNamespace: false
+  bundles:
+    - base: helm
+      options: env/dev.yaml
+    - base: helm
+      options: env/test.yaml
+    - base: helm
+      options: env/prod.yaml
